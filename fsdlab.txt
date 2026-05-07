@@ -1,0 +1,611 @@
+7. Using Django implement a program to accept student name, usn, semester ,exam fee from web page and delete all the students who have not paid exam fee.
+
+django-admin startproject studentFee
+cd studentFee
+python manage.py startapp examfee
+
+1.examfee/models.py
+from django.db import models
+
+class Student(models.Model):
+    name = models.CharField(max_length=50)
+    usn = models.CharField(max_length=20)
+    semester = models.IntegerField()
+    fee_status = models.CharField(max_length=10)
+2.Run
+python manage.py makemigrations
+python manage.py migrate
+
+3.examfee/views.py
+
+from django.shortcuts import render, redirect
+from .models import Student
+
+def home(request):
+
+    if request.method == "POST":
+
+        if "add" in request.POST:
+            Student.objects.create(
+                name=request.POST.get("name"),
+                usn=request.POST.get("usn"),
+                semester=request.POST.get("semester"),
+                fee_status=request.POST.get("status")
+            )
+
+        elif "delete" in request.POST:
+            Student.objects.filter(fee_status="Not Paid").delete()
+
+        return redirect('/')
+
+    students = Student.objects.all()
+
+    return render(request, "exam.html", {"students": students})
+4.examfee/templates/exam.html
+<!DOCTYPE html>
+<html>
+<body>
+
+<form method="POST">
+{% csrf_token %}
+
+<input name="name" placeholder="Name"><br>
+<input name="usn" placeholder="USN"><br>
+<input name="semester" placeholder="Semester"><br>
+
+<select name="status">
+<option>Paid</option>
+<option>Not Paid</option>
+</select><br>
+
+<button name="add">Add</button>
+
+</form>
+
+<br>
+
+<form method="POST">
+{% csrf_token %}
+<button name="delete">Delete Not Paid Students</button>
+</form>
+
+{% for s in students %}
+<p>{{s.name}} {{s.usn}} {{s.semester}} {{s.fee_status}}</p>
+{% endfor %}
+
+</body>
+</html>
+
+5.examfee/urls.py
+from django.urls import path
+from examfee.views import home
+
+urlpatterns = [
+    path('', home),
+]
+
+6.studentFee/urls.py
+from django.contrib import admin
+from django.urls import path, include
+
+urlpatterns = [
+    path('admin/', admin.site.urls),
+    path('', include('examfee.urls')),
+]
+
+
+8.Create an HR management system with Employee Name, Email, Phone, Date of Hiring, Job Title, and Salary. Display employees whose salary exceeds ₹50,000.
+->django-admin startproject EmployeeData
+->cd EmployeeData
+->python manage.py startapp hr
+1.hr/models.py
+from django.db import models
+
+class Employee(models.Model):
+    name = models.CharField(max_length=50)
+    email = models.EmailField()
+    phone = models.CharField(max_length=15)
+    hire_date = models.DateField()
+    job_title = models.CharField(max_length=50)
+    salary = models.IntegerField()
+
+2. Run
+python manage.py makemigrations
+python manage.py migrate
+
+3.hr/views.py
+from django.shortcuts import render
+from .models import Employee
+
+def home(request):
+
+    if request.method == "POST":
+
+        Employee.objects.create(
+            name=request.POST.get("name"),
+            email=request.POST.get("email"),
+            phone=request.POST.get("phone"),
+            hire_date=request.POST.get("date"),
+            job_title=request.POST.get("job"),
+            salary=request.POST.get("salary")
+        )
+
+    all_emp = Employee.objects.all()
+
+    high_salary = Employee.objects.filter(salary__gt=50000)
+
+    return render(request, "hr.html", {
+        "all": all_emp,
+        "high": high_salary
+    })
+
+4.hr/templates/hr.html
+<!DOCTYPE html>
+<html>
+<body>
+
+<form method="POST">
+{% csrf_token %}
+
+<input name="name" placeholder="Name"><br>
+<input name="email" placeholder="Email"><br>
+<input name="phone" placeholder="Phone"><br>
+<input type="date" name="date"><br>
+<input name="job" placeholder="Job"><br>
+<input name="salary" placeholder="Salary"><br>
+
+<button type="submit">Submit</button>
+
+</form>
+
+<h3>All Employees</h3>
+
+{% for e in all %}
+<p>{{e.name}} {{e.salary}}</p>
+{% endfor %}
+
+<h3>Salary > 50000</h3>
+
+{% for e in high %}
+<p>{{e.name}} {{e.salary}}</p>
+{% endfor %}
+
+</body>
+</html>
+
+5.hr/urls.py
+from django.urls import path
+from hr.views import home
+
+urlpatterns = [
+    path('', home),
+]
+
+6.EmployeeData/urls.py
+from django.contrib import admin
+from django.urls import path,include
+
+urlpatterns = [
+    path('admin/', admin.site.urls),
+    path('',include('hr.urls')),
+]
+
+
+
+9.Store student information and display students who secured "O" grade.
+
+python manage.py makemigrations
+python manage.py migrate
+
+1.sExam/models.py
+from django.db import models
+
+class Student(models.Model):
+    name = models.CharField(max_length=50)
+    usn = models.CharField(max_length=20)
+    subject = models.CharField(max_length=20)
+    grade = models.CharField(max_length=2)
+
+2.sExam/views.py
+from django.shortcuts import render
+from .models import Student
+
+def home(request):
+
+    if request.method == "POST":
+
+        Student.objects.create(
+            name=request.POST.get("name"),
+            usn=request.POST.get("usn"),
+            subject=request.POST.get("subject"),
+            grade=request.POST.get("grade")
+        )
+
+    all_students = Student.objects.all()
+
+    o_students = Student.objects.filter(grade="O")
+
+    return render(request, "exam.html", {
+        "all": all_students,
+        "o": o_students
+    })
+
+3.sExam/templates/exam.html
+<!DOCTYPE html>
+<html>
+<body>
+
+<form method="POST">
+{% csrf_token %}
+
+<input name="name" placeholder="Name"><br>
+<input name="usn" placeholder="USN"><br>
+<input name="subject" placeholder="Subject"><br>
+<input name="grade" placeholder="Grade"><br>
+
+<button type="submit">Submit</button>
+
+</form>
+
+<h3>All Students</h3>
+
+{% for s in all %}
+<p>{{s.name}} {{s.grade}}</p>
+{% endfor %}
+
+<h3>O Grade Students</h3>
+
+{% for s in o %}
+<p>{{s.name}} {{s.grade}}</p>
+{% endfor %}
+
+</body>
+</html>
+
+4.sExam/urls.py
+from django.urls import path
+from sExam.views import home
+
+urlpatterns = [
+    path('', home),
+]
+
+
+10.Store USN, Name, Company Name and display students placed in Amazon.
+
+python manage.py makemigrations
+python manage.py migrate
+1.placementApp/models.py
+from django.db import models
+
+class Student(models.Model):
+    usn = models.CharField(max_length=20)
+    name = models.CharField(max_length=50)
+    company = models.CharField(max_length=50)
+
+2.placementApp/views.py
+from django.shortcuts import render
+from .models import Student
+
+def home(request):
+
+    if request.method == "POST":
+
+        Student.objects.create(
+            usn=request.POST.get("usn"),
+            name=request.POST.get("name"),
+            company=request.POST.get("company")
+        )
+
+    all_students = Student.objects.all()
+
+    amazon_students = Student.objects.filter(company="Amazon")
+
+    return render(request, "placement.html", {
+        "all": all_students,
+        "amazon": amazon_students
+    })
+
+3.placementApp/placement.html
+<!DOCTYPE html>
+<html>
+<body>
+
+<form method="POST">
+{% csrf_token %}
+
+<input name="usn" placeholder="USN"><br>
+<input name="name" placeholder="Name"><br>
+<input name="company" placeholder="Company"><br>
+
+<button type="submit">Submit</button>
+
+</form>
+
+<h3>All Students</h3>
+
+{% for s in all %}
+<p>{{s.usn}} {{s.name}} {{s.company}}</p>
+{% endfor %}
+
+<h3>Amazon Students</h3>
+
+{% for s in amazon %}
+<p>{{s.usn}} {{s.name}} {{s.company}}</p>
+{% endfor %}
+
+</body>
+</html>
+
+4.placementApp/urls.py
+from django.urls import path
+from placementApp.views import home
+
+urlpatterns = [
+    path('', home),
+]
+
+
+11.Store faculty details and display faculty who belong to CSE branch and have title Professor.
+
+python manage.py makemigrations
+python manage.py migrate
+
+1.models.py
+from django.db import models
+
+class Faculty(models.Model):
+    fid = models.CharField(max_length=20)
+    title = models.CharField(max_length=20)
+    name = models.CharField(max_length=50)
+    branch = models.CharField(max_length=20)
+
+2.views.py
+from django.shortcuts import render
+from .models import Faculty
+
+def home(request):
+
+    if request.method == "POST":
+
+        Faculty.objects.create(
+            fid=request.POST.get("id"),
+            title=request.POST.get("title"),
+            name=request.POST.get("name"),
+            branch=request.POST.get("branch")
+        )
+
+    all_faculty = Faculty.objects.all()
+
+    cse_prof = Faculty.objects.filter(branch="CSE", title="Professor")
+
+    return render(request, "faculty.html", {
+        "all": all_faculty,
+        "cse": cse_prof
+    })
+
+3.faculty.html
+<!DOCTYPE html>
+<html>
+<body>
+
+<form method="POST">
+{% csrf_token %}
+
+<input name="id" placeholder="ID"><br>
+<input name="title" placeholder="Title"><br>
+<input name="name" placeholder="Name"><br>
+<input name="branch" placeholder="Branch"><br>
+
+<button type="submit">Submit</button>
+
+</form>
+
+<h3>All Faculty</h3>
+
+{% for f in all %}
+<p>
+    ID: {{f.fid}} |
+    Title: {{f.title}} |
+    Name: {{f.name}} |
+    Branch: {{f.branch}}
+</p>
+{% endfor %}
+
+<h3>CSE Professors</h3>
+
+{% for f in cse %}
+<p>
+    ID: {{f.fid}} |
+    Title: {{f.title}} |
+    Name: {{f.name}} |
+    Branch: {{f.branch}}
+</p>
+{% empty %}
+<p>No CSE Professors Found</p>
+{% endfor %}
+
+</body>
+</html>
+
+4.facultyApp/urls.py
+from django.urls import path
+from faculty.views import home
+
+urlpatterns = [
+    path('', home),
+]
+
+
+12.Update student grade based on Name.
+
+python manage.py makemigrations
+python manage.py migrate
+
+1.models.py
+from django.db import models
+
+class Student(models.Model):
+    name = models.CharField(max_length=50)
+    usn = models.CharField(max_length=20)
+    dept = models.CharField(max_length=20)
+    grade = models.CharField(max_length=5)
+
+2.views.py
+
+from django.shortcuts import render
+from .models import Student
+
+def home(request):
+
+    if request.method == "POST":
+
+        if "add" in request.POST:
+
+            Student.objects.create(
+                name=request.POST.get("name"),
+                usn=request.POST.get("usn"),
+                dept=request.POST.get("dept"),
+                grade=request.POST.get("grade")
+            )
+
+        elif "update" in request.POST:
+
+            n = request.POST.get("name")
+            g = request.POST.get("grade")
+
+            Student.objects.filter(name=n).update(grade=g)
+
+    students = Student.objects.all()
+
+    return render(request, "update.html", {"students": students})
+
+3.index.html
+<!DOCTYPE html>
+<html>
+<body>
+
+<form method="POST">
+{% csrf_token %}
+
+<input name="name" placeholder="Name"><br>
+<input name="usn" placeholder="USN"><br>
+<input name="dept" placeholder="Department"><br>
+<input name="grade" placeholder="Grade"><br>
+
+<button name="add">Add</button>
+
+</form>
+
+<br>
+
+<form method="POST">
+{% csrf_token %}
+
+<input name="name" placeholder="Name"><br>
+<input name="grade" placeholder="New Grade"><br>
+
+<button name="update">Update</button>
+
+</form>
+
+{% for s in students %}
+<p>{{s.name}} {{s.grade}}</p>
+{% endfor %}
+
+</body>
+</html>
+
+4.gradeApp/urls.py
+
+from django.urls import path
+from gradeApp.views import home
+
+urlpatterns = [
+    path('', home),
+]
+
+
+
+13.Store Name, USN, Passing Year, and Company. Display alumni who passed out in a selected year.
+
+python manage.py makemigrations
+python manage.py migrate
+
+1.models.py
+from django.db import models
+
+class Alumni(models.Model):
+    name = models.CharField(max_length=50)
+    usn = models.CharField(max_length=20)
+    year = models.IntegerField()
+    company = models.CharField(max_length=50)
+
+2.view.py
+from django.shortcuts import render
+from .models import Alumni
+
+def home(request):
+
+    data = []
+
+    if request.method == "POST":
+
+        if "add" in request.POST:
+
+            Alumni.objects.create(
+                name=request.POST.get("name"),
+                usn=request.POST.get("usn"),
+                year=request.POST.get("year"),
+                company=request.POST.get("company")
+            )
+
+        if "search" in request.POST:
+
+            y = request.POST.get("year")
+            data = Alumni.objects.filter(year=y)
+
+    return render(request, "alumni.html", {"alumni": data})
+
+3.alumini.html
+<!DOCTYPE html>
+<html>
+<body>
+
+<form method="POST">
+{% csrf_token %}
+
+<input name="name" placeholder="Name"><br>
+<input name="usn" placeholder="USN"><br>
+<input name="year" placeholder="Year"><br>
+<input name="company" placeholder="Company"><br>
+
+<button name="add">Add</button>
+
+</form>
+
+<br>
+
+<form method="POST">
+{% csrf_token %}
+
+<input name="year" placeholder="Enter Year"><br>
+
+<button name="search">Search</button>
+
+</form>
+
+{% for a in alumni %}
+<p>{{a.name}} {{a.year}} {{a.company}}</p>
+{% endfor %}
+
+</body>
+</html>
+
+4.alumni/urls.py
+from django.urls import path
+from alumni.views import home
+
+urlpatterns = [
+    path('', home),
+]
